@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ahmad Bhai Encoder & Decoder</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+<style>
+
+:root{
+    --bg:#050816;
+    --card:#0e1325;
+    --border:#1b2444;
+    --primary:#00ffd5;
+    --primary2:#4f7cff;
+    --text:#ffffff;
+    --muted:#94a3b8;
+    --success:#00ff9d;
+    --danger:#ff4d6d;
+    --shadow:0 20px 60px rgba(0,0,0,.45);
+}
+
+.light{
+    --bg:#eef2ff;
+    --card:#ffffff;
+    --border:#dbe4ff;
+    --primary:#006eff;
+    --primary2:#00b7ff;
+    --text:#0f172a;
+    --muted:#475569;
+    --success:#008d57;
+    --danger:#d90429;
+    --shadow:0 20px 60px rgba(0,0,0,.12);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+    min-height:100vh;
+    transition:.3s;
+}
+
+body::before{
+    content:'';
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:radial-gradient(circle,var(--primary2),transparent 70%);
+    top:-250px;
+    left:-150px;
+    opacity:.2;
+    filter:blur(40px);
+    pointer-events:none;
+}
+
+body::after{
+    content:'';
+    position:fixed;
+    width:450px;
+    height:450px;
+    background:radial-gradient(circle,var(--primary),transparent 70%);
+    bottom:-250px;
+    right:-150px;
+    opacity:.15;
+    filter:blur(40px);
+    pointer-events:none;
+}
+
+.container{
+    width:100%;
+    max-width:1450px;
+    margin:auto;
+    padding:25px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.logoBox{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.logo{
+    width:65px;
+    height:65px;
+    border-radius:20px;
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    color:#fff;
+    box-shadow:0 0 30px rgba(0,255,213,.3);
+}
+
+.title h1{
+    font-size:32px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+.title p{
+    color:var(--muted);
+    margin-top:5px;
+    font-size:14px;
+}
+
+.controls{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.toggle{
+    width:75px;
+    height:40px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:50px;
+    position:relative;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.toggle::before{
+    content:'';
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    position:absolute;
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+    top:5px;
+    left:6px;
+    transition:.3s;
+}
+
+.light .toggle::before{
+    left:38px;
+}
+
+.main-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+}
+
+.card{
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--border);
+    backdrop-filter:blur(14px);
+    border-radius:30px;
+    padding:25px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+}
+
+.card::before{
+    content:'';
+    position:absolute;
+    width:200px;
+    height:200px;
+    background:radial-gradient(circle,var(--primary2),transparent 70%);
+    opacity:.08;
+    right:-50px;
+    top:-50px;
+}
+
+.section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+    gap:15px;
+}
+
+.section-title{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.section-icon{
+    width:55px;
+    height:55px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+    font-size:22px;
+    color:#fff;
+    box-shadow:0 10px 30px rgba(0,255,213,.25);
+}
+
+.section-text h2{
+    font-size:24px;
+    font-weight:700;
+}
+
+.section-text p{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:4px;
+}
+
+.badge{
+    padding:10px 16px;
+    border-radius:50px;
+    background:rgba(0,255,213,.12);
+    color:var(--primary);
+    border:1px solid rgba(0,255,213,.25);
+    font-size:12px;
+    font-weight:600;
+}
+
+.input-group{
+    margin-bottom:22px;
+}
+
+.label{
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--text);
+}
+
+.input-box{
+    position:relative;
+}
+
+textarea{
+    width:100%;
+    min-height:180px;
+    border:none;
+    outline:none;
+    resize:none;
+    border-radius:22px;
+    padding:18px 20px;
+    background:rgba(255,255,255,.04);
+    color:var(--text);
+    font-size:15px;
+    border:1px solid var(--border);
+    transition:.3s;
+    font-family:'Poppins',sans-serif;
+}
+
+textarea:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 4px rgba(0,255,213,.08);
+}
+
+textarea::placeholder{
+    color:var(--muted);
+}
+
+.tools{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:18px;
+}
+
+.btn{
+    flex:1;
+    min-width:140px;
+    border:none;
+    outline:none;
+    cursor:pointer;
+    border-radius:18px;
+    padding:16px 18px;
+    font-size:14px;
+    font-weight:600;
+    color:#fff;
+    transition:.25s;
+    position:relative;
+    overflow:hidden;
+}
+
+.btn::before{
+    content:'';
+    position:absolute;
+    width:100%;
+    height:100%;
+    top:0;
+    left:-100%;
+    background:rgba(255,255,255,.15);
+    transition:.4s;
+}
+
+.btn:hover::before{
+    left:100%;
+}
+
+.btn-primary{
+    background:linear-gradient(135deg,var(--primary),var(--primary2));
+}
+
+.btn-dark{
+    background:#131b34;
+}
+
+.light .btn-dark{
+    background:#e8eeff;
+    color:#111;
+}
+
+.btn-copy{
+    background:linear-gradient(135deg,#00c853,#00e676);
+}
+
+.btn-clear{
+    background:linear-gradient(135deg,#ff4d6d,#ff758f);
+}
+
+.result-box{
+    margin-top:22px;
+    border-radius:22px;
+    padding:20px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.03);
+    min-height:140px;
+    overflow:auto;
+    word-break:break-word;
+    line-height:1.7;
+    font-size:15px;
+}
+
+.status{
+    margin-top:18px;
+    padding:16px 18px;
+    border-radius:18px;
+    display:none;
+    align-items:center;
+    gap:12px;
+    font-size:14px;
+    font-weight:600;
+    animation:fade .3s ease;
+}
+
+.status.success{
+    display:flex;
+    background:rgba(0,255,157,.12);
+    color:var(--success);
+    border:1px solid rgba(0,255,157,.25);
+}
+
+.status.error{
+    display:flex;
+    background:rgba(255,77,109,.12);
+    color:var(--danger);
+    border:1px solid rgba(255,77,109,.25);
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.footer{
+    margin-top:30px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+
+.footer-card{
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--border);
+    border-radius:25px;
+    padding:22px;
+    position:relative;
+    overflow:hidden;
+}
+
+.footer-card::before{
+    content:'';
+    position:absolute;
+    width:120px;
+    height:120px;
+    background:radial-gradient(circle,var(--primary),transparent 70%);
+    opacity:.1;
+    right:-20px;
+    top:-20px;
+}
+
+.footer-card i{
+    font-size:26px;
+    margin-bottom:15px;
+    color:var(--primary);
+}
+
+.footer-card h3{
+    margin-bottom:10px;
+}
+
+.footer-card p{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.7;
+}
+
+.glow{
+    position:absolute;
+    width:250px;
+    height:250px;
+    background:radial-gradient(circle,var(--primary),transparent 70%);
+    filter:blur(40px);
+    opacity:.08;
+    pointer-events:none;
+}
+
+.glow1{
+    top:-100px;
+    left:-100px;
+}
+
+.glow2{
+    bottom:-120px;
+    right:-120px;
+}
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:var(--primary2);
+    border-radius:20px;
+}
+
+@media(max-width:1100px){
+
+    .main-grid{
+        grid-template-columns:1fr;
+    }
+
+    .footer{
+        grid-template-columns:1fr 1fr;
+    }
+
+}
+
+@media(max-width:700px){
+
+    .container{
+        padding:15px;
+    }
+
+    .title h1{
+        font-size:25px;
+    }
+
+    .card{
+        padding:18px;
+        border-radius:24px;
+    }
+
+    .footer{
+        grid-template-columns:1fr;
+    }
+
+    .btn{
+        width:100%;
+    }
+
+    .section-head{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="topbar">
+
+        <div class="logoBox">
+
+            <div class="logo">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <div class="title">
+                <h1>AHMAD BHAI ENCODER SYSTEM</h1>
+                <p>Modern Secure Encoder & Decoder Interface</p>
+            </div>
+
+        </div>
+
+        <div class="controls">
+
+            <div class="toggle" id="themeToggle"></div>
+
+        </div>
+
+    </div>
+
+    <div class="main-grid">
+
+        <!-- ENCODER -->
+
+        <div class="card">
+
+            <div class="glow glow1"></div>
+
+            <div class="section-head">
+
+                <div class="section-title">
+
+                    <div class="section-icon">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+
+                    <div class="section-text">
+                        <h2>Encoder</h2>
+                        <p>Convert text into secure encoded format</p>
+                    </div>
+
+                </div>
+
+                <div class="badge">
+                    ENCRYPTION
+                </div>
+
+            </div>
+
+            <div class="input-group">
+
+                <div class="label">
+                    <i class="fa-solid fa-pen"></i>
+                    Enter Text
+                </div>
+
+                <div class="input-box">
+                    <textarea id="encodeInput" placeholder="Type text to encode..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="tools">
+
+                <button class="btn btn-primary" id="encodeBtn">
+                    <i class="fa-solid fa-bolt"></i>
+                    Get System
+                </button>
+
+                <button class="btn btn-copy" id="copyEncode">
+                    <i class="fa-solid fa-copy"></i>
+                    Copy
+                </button>
+
+                <button class="btn btn-clear" id="clearEncode">
+                    <i class="fa-solid fa-trash"></i>
+                    Clear
+                </button>
+
+            </div>
+
+            <div class="result-box" id="encodeResult">
+                
+            </div>
+
+            <div class="status" id="encodeStatus"></div>
+
+        </div>
+
+        <!-- DECODER -->
+
+        <div class="card">
+
+            <div class="glow glow2"></div>
+
+            <div class="section-head">
+
+                <div class="section-title">
+
+                    <div class="section-icon">
+                        <i class="fa-solid fa-unlock"></i>
+                    </div>
+
+                    <div class="section-text">
+                        <h2>Decoder</h2>
+                        <p>Decode encoded text instantly</p>
+                    </div>
+
+                </div>
+
+                <div class="badge">
+                    DECRYPTION
+                </div>
+
+            </div>
+
+            <div class="input-group">
+
+                <div class="label">
+                    <i class="fa-solid fa-keyboard"></i>
+                    Enter Encoded Text
+                </div>
+
+                <div class="input-box">
+                    <textarea id="decodeInput" placeholder="Paste encoded text here..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="tools">
+
+                <button class="btn btn-primary" id="decodeBtn">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    Get System
+                </button>
+
+                <button class="btn btn-copy" id="copyDecode">
+                    <i class="fa-solid fa-copy"></i>
+                    Copy
+                </button>
+
+                <button class="btn btn-clear" id="clearDecode">
+                    <i class="fa-solid fa-trash"></i>
+                    Clear
+                </button>
+
+            </div>
+
+            <div class="result-box" id="decodeResult">
+                
+            </div>
+
+            <div class="status" id="decodeStatus"></div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER INFO -->
+
+    <div class="footer">
+
+        <div class="footer-card">
+            <i class="fa-solid fa-shield"></i>
+            <h3>Secure</h3>
+            <p>Fast and secure encoding & decoding system with clean modern experience.</p>
+        </div>
+
+        <div class="footer-card">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <h3>Responsive</h3>
+            <p>Optimized for all devices including Android, iPhone, tablets and desktops.</p>
+        </div>
+
+        <div class="footer-card">
+            <i class="fa-solid fa-rocket"></i>
+            <h3>Fast UI</h3>
+            <p>Lightweight performance with smooth animations and premium interface.</p>
+        </div>
+
+        <div class="footer-card">
+            <i class="fa-solid fa-code"></i>
+            <h3>Single File</h3>
+            <p>Everything included in one HTML file using pure HTML CSS and JavaScript.</p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const body = document.body;
+
+const themeToggle = document.getElementById('themeToggle');
+
+themeToggle.addEventListener('click',()=>{
+
+    body.classList.toggle('light');
+
+});
+
+const encodeInput = document.getElementById('encodeInput');
+const encodeResult = document.getElementById('encodeResult');
+const encodeBtn = document.getElementById('encodeBtn');
+const encodeStatus = document.getElementById('encodeStatus');
+
+const decodeInput = document.getElementById('decodeInput');
+const decodeResult = document.getElementById('decodeResult');
+const decodeBtn = document.getElementById('decodeBtn');
+const decodeStatus = document.getElementById('decodeStatus');
+
+function showStatus(element,type,message){
+
+    element.className='status '+type;
+
+    element.innerHTML=`
+        <i class="fa-solid fa-circle-check"></i>
+        ${message}
+    `;
+
+    if(type === 'error'){
+
+        element.innerHTML=`
+            <i class="fa-solid fa-circle-xmark"></i>
+            ${message}
+        `;
+
+    }
+
+    setTimeout(()=>{
+
+        element.style.display='none';
+
+    },3000);
+
+}
+
+function encodeText(text){
+
+    return btoa(unescape(encodeURIComponent(text)));
+
+}
+
+function decodeText(text){
+
+    return decodeURIComponent(escape(atob(text)));
+
+}
+
+encodeBtn.addEventListener('click',()=>{
+
+    const value = encodeInput.value.trim();
+
+    if(!value){
+
+        showStatus(
+            encodeStatus,
+            'error',
+            'Please enter text before encoding'
+        );
+
+        return;
+
+    }
+
+    try{
+
+        const encoded = encodeText(value);
+
+        encodeResult.innerText = encoded;
+
+        showStatus(
+            encodeStatus,
+            'success',
+            'Text encoded successfully'
+        );
+
+    }catch(e){
+
+        showStatus(
+            encodeStatus,
+            'error',
+            'Encoding failed'
+        );
+
+    }
+
+});
+
+decodeBtn.addEventListener('click',()=>{
+
+    const value = decodeInput.value.trim();
+
+    if(!value){
+
+        showStatus(
+            decodeStatus,
+            'error',
+            'Please enter encoded text'
+        );
+
+        return;
+
+    }
+
+    try{
+
+        const decoded = decodeText(value);
+
+        decodeResult.innerText = decoded;
+
+        showStatus(
+            decodeStatus,
+            'success',
+            'Text decoded successfully'
+        );
+
+    }catch(e){
+
+        showStatus(
+            decodeStatus,
+            'error',
+            'Invalid encoded text'
+        );
+
+    }
+
+});
+
+document.getElementById('copyEncode').addEventListener('click',()=>{
+
+    navigator.clipboard.writeText(
+        encodeResult.innerText
+    );
+
+    showStatus(
+        encodeStatus,
+        'success',
+        'Encoded text copied'
+    );
+
+});
+
+document.getElementById('copyDecode').addEventListener('click',()=>{
+
+    navigator.clipboard.writeText(
+        decodeResult.innerText
+    );
+
+    showStatus(
+        decodeStatus,
+        'success',
+        'Decoded text copied'
+    );
+
+});
+
+document.getElementById('clearEncode').addEventListener('click',()=>{
+
+    encodeInput.value='';
+
+    encodeResult.innerText='Encoded result will appear here...';
+
+    showStatus(
+        encodeStatus,
+        'success',
+        'Encoder cleared'
+    );
+
+});
+
+document.getElementById('clearDecode').addEventListener('click',()=>{
+
+    decodeInput.value='';
+
+    decodeResult.innerText='Decoded result will appear here...';
+
+    showStatus(
+        decodeStatus,
+        'success',
+        'Decoder cleared'
+    );
+
+});
+
+document.addEventListener('mousemove',(e)=>{
+
+    const cards = document.querySelectorAll('.card');
+
+    cards.forEach(card=>{
+
+        const rect = card.getBoundingClientRect();
+
+        const x = e.clientX - rect.left;
+
+        const y = e.clientY - rect.top;
+
+        card.style.background = `
+            radial-gradient(
+                circle at ${x}px ${y}px,
+                rgba(255,255,255,.07),
+                rgba(255,255,255,.03)
+            )
+        `;
+
+    });
+
+});
+
+</script>
+
+</body>
+  </html>
